@@ -91,6 +91,8 @@ and CSV versions are included in `data/`.
 The following is a list of experiments from the paper and how to run them. The results are written as `.xlsx` files to
 `out/` folder.
 
+Experimental results per dataset is given in `Experimental results per dataset.xlsx` file.
+
 | Experiment                       | Command                                                                     |
 |----------------------------------|-----------------------------------------------------------------------------|
 | Rule quality (main)              | `python -m src.experiments.rule_mining.run_rule_quality`                    |
