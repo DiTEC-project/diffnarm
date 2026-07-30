@@ -1,0 +1,94 @@
+{
+  "diffnarm": {
+    "adult": {
+      "epochs": 8,
+      "lr": 0.0014792110830757052,
+      "batch_size": 16,
+      "layer_dims": [
+        2
+      ],
+      "mask_prob": 0.6080199271333542,
+      "lambda_reg": 13
+    },
+    "breast_cancer": {
+      "epochs": 8,
+      "lr": 0.0018714052680224376,
+      "batch_size": 4,
+      "layer_dims": [
+        8
+      ],
+      "mask_prob": 0.5194161398789927,
+      "lambda_reg": 23
+    },
+    "chronic_kidney_disease": {
+      "epochs": 9,
+      "lr": 0.0011247173507711926,
+      "batch_size": 8,
+      "layer_dims": [
+        2
+      ],
+      "mask_prob": 0.7082382101562416,
+      "lambda_reg": 15
+    },
+    "german_credit": {
+      "epochs": 10,
+      "lr": 0.0045669197934312955,
+      "batch_size": 4,
+      "layer_dims": [
+        21
+      ],
+      "mask_prob": 0.5679647553213724,
+      "lambda_reg": 23
+    },
+    "heart_disease": {
+      "epochs": 8,
+      "lr": 0.009989068043703626,
+      "batch_size": 16,
+      "layer_dims": [
+        14
+      ],
+      "mask_prob": 0.669452405296373,
+      "lambda_reg": 21
+    },
+    "ionosphere": {
+      "epochs": 5,
+      "lr": 0.006928939521320844,
+      "batch_size": 2,
+      "layer_dims": [
+        8
+      ],
+      "mask_prob": 0.7474284270139361,
+      "lambda_reg": 26
+    },
+    "magic_gamma_telescope": {
+      "epochs": 5,
+      "lr": 0.0054981379542134714,
+      "batch_size": 64,
+      "layer_dims": [
+        4
+      ],
+      "mask_prob": 0.5225887859907652,
+      "lambda_reg": 25
+    },
+    "room_occupancy": {
+      "epochs": 10,
+      "lr": 0.009666359754556115,
+      "batch_size": 32,
+      "layer_dims": [
+        17
+      ],
+      "mask_prob": 0.5782850117115536,
+      "lambda_reg": 15
+    },
+    "yeast": {
+      "epochs": 6,
+      "lr": 0.00010050086793038768,
+      "batch_size": 4,
+      "layer_dims": [
+        9
+      ],
+      "mask_prob": 0.6907613353270249,
+      "lambda_reg": 28
+    }
+  }
+}

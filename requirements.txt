@@ -1,0 +1,16 @@
+torch>=2.0.0
+mdmm>=0.1.3
+pandas>=1.5.0
+numpy>=1.21.0
+tqdm>=4.64.0
+scikit-learn>=1.0.0
+joblib>=1.2.0
+scipy>=1.7.0
+mlxtend==0.24.0
+niaarm==0.4.6
+niapy==2.7.0
+jenkspy==0.4.1
+optbinning
+openpyxl==3.1.5
+optuna
+ucimlrepo==0.0.7

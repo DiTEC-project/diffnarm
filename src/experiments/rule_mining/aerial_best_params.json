@@ -1,0 +1,86 @@
+{
+  "adult": {
+    "epochs": 5,
+    "batch_size": 64,
+    "layer_dims": [
+      8
+    ],
+    "lr": 0.0001
+  },
+  "breast_cancer": {
+    "epochs": 5,
+    "batch_size": 4,
+    "layer_dims": [
+      4
+    ],
+    "lr": 0.001
+  },
+  "chronic_kidney_disease": {
+    "epochs": 10,
+    "batch_size": 2,
+    "layer_dims": [
+      4
+    ],
+    "lr": 0.0005
+  },
+  "german_credit": {
+    "epochs": 17,
+    "batch_size": 16,
+    "layer_dims": [
+      64
+    ],
+    "lr": 0.001
+  },
+  "heart_disease": {
+    "epochs": 17,
+    "batch_size": 4,
+    "layer_dims": [
+      64
+    ],
+    "lr": 0.0005
+  },
+  "ionosphere": {
+    "epochs": 12,
+    "batch_size": 4,
+    "layer_dims": [
+      35,
+      16
+    ],
+    "lr": 0.005
+  },
+  "magic_gamma_telescope": {
+    "epochs": 5,
+    "batch_size": 64,
+    "layer_dims": [
+      2
+    ],
+    "lr": 0.005
+  },
+  "room_occupancy": {
+    "epochs": 18,
+    "batch_size": 64,
+    "layer_dims": [
+      17,
+      16
+    ],
+    "lr": 0.0005
+  },
+  "spambase": {
+    "epochs": 12,
+    "batch_size": 32,
+    "layer_dims": [
+      58,
+      4
+    ],
+    "lr": 0.0005
+  },
+  "yeast": {
+    "epochs": 20,
+    "batch_size": 4,
+    "layer_dims": [
+      9,
+      4
+    ],
+    "lr": 0.01
+  }
+}
