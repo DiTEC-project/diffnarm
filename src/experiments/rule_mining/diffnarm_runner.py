@@ -7,8 +7,8 @@ from src.diffnarm.model import train
 from src.diffnarm.rule_extraction import generate_rules
 
 
-def _find_collapsed_features(model):
-    """Entropy criterion: flag feature if exp(H) < k/2 (effective bins less than half nominal)."""
+def _find_collapsed_features(model, collapse_threshold=0.5):
+    """Entropy criterion: flag feature if exp(H) < k * collapse_threshold (effective bins below the fraction)."""
     cont_cols_set = {col for info in model._groups.values() for col in info['cols']}
     hard = model.input_vectors.to_numpy()
     collapsed = set()
@@ -20,7 +20,7 @@ def _find_collapsed_features(model):
         bin_counts = hard[:, fvi['start']:fvi['end']].sum(axis=0)
         bin_occ = bin_counts / (bin_counts.sum() + 1e-10)
         H = float(-np.sum(bin_occ * np.log(bin_occ + 1e-10)))
-        if np.exp(H) < k / 2:
+        if np.exp(H) < k * collapse_threshold:
             collapsed.add(col)
     return collapsed
 
@@ -30,6 +30,8 @@ def run_diffnarm(df, params, seed=None):
         torch.manual_seed(seed)
         np.random.seed(seed)
     start = time.time()
+    # Many of the parameters below are from earlier experimentation with DiffNARM and not used in the experiments
+    # report in the paper. E.g., all the parameters with "mdmm_" start.
     model = train(
         df,
         n_bins=params.get('n_bins', 5),
@@ -45,10 +47,11 @@ def run_diffnarm(df, params, seed=None):
         lambda_reg=params.get('lambda_reg', 0.0),
         beta_start=params.get('beta_start', 1.0),
         beta_end=params.get('beta_end', 10.0),
+        beta_schedule=params.get('beta_schedule', 'geometric'),
         lambda_bce=params.get('lambda_bce', 1.0),
         ae_updates_boundaries=params.get('ae_updates_boundaries', True),
         reg_placement=params.get('reg_placement', 'own_bins_only'),
-        init_discretizer=params.get('init_discretizer', 'equal_freq'),
+        init_discretizer=params.get('init_discretizer', 'equal_width'),
         mdmm_mode=params.get('mdmm_mode', None),
         mdmm_constraint_type=params.get('mdmm_constraint_type', 'max'),
         mdmm_max_secondary=params.get('mdmm_max_secondary', 0.1),
@@ -61,7 +64,7 @@ def run_diffnarm(df, params, seed=None):
     if model is None:
         return [], time.time() - start, 0.0, 0
 
-    collapsed = _find_collapsed_features(model)
+    collapsed = _find_collapsed_features(model, collapse_threshold=params.get('collapse_threshold', 0.5))
     non_collapsed = [fvi['feature'] for fvi in model.feature_value_indices if fvi['feature'] not in collapsed]
 
     result = generate_rules(
@@ -81,6 +84,8 @@ def run_diffnarm(df, params, seed=None):
     normalized = []
     for r in rules:
         normalized.append({
+            'antecedents': ' AND '.join(f"{a['feature']}={a['value']}" for a in r.get('antecedents', [])),
+            'consequent': '{}={}'.format(r['consequent']['feature'], r['consequent']['value']),
             'support': float(r.get('support', np.nan)),
             'confidence': float(r.get('confidence', np.nan)),
             'interestingness': float(r.get('interestingness', np.nan)),

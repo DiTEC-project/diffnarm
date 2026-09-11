@@ -94,6 +94,8 @@ def run_fpgrowth(df, discretizer_name, params):
         ant_sup = row['antecedent support']
         cons_sup = row['consequent support']
         result.append({
+            'antecedents': ' AND '.join(sorted(item.replace('__', '=', 1) for item in row['antecedents'])),
+            'consequent': ' AND '.join(sorted(item.replace('__', '=', 1) for item in row['consequents'])),
             'support': float(sup),
             'confidence': float(conf),
             'interestingness': float(_interestingness(conf, sup, cons_sup, n)),

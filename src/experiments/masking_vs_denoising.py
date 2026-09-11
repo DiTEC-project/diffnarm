@@ -15,8 +15,6 @@ from src.experiments.rule_mining.run_rule_quality import (
     METHODS, METRICS, N_RUNS, _effective_cfg, rule_stats)
 from src.experiments.rule_mining.diffnarm_runner import run_diffnarm
 
-# ── config ────────────────────────────────────────────────────────────────────
-
 N_PARALLEL = 10
 DEVICE = 'cpu'
 

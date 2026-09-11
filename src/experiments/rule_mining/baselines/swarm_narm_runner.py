@@ -71,8 +71,6 @@ def _conf_zhang_from_masks(ant_mask, cons_mask, n):
     return confidence, float(num / denom), support
 
 
-# ── per-algorithm mask extractors ─────────────────────────────────────────────
-
 def _acor_masks(rule, df):
     attrs = df.columns.tolist()
     n = len(df)
@@ -160,8 +158,6 @@ def _particle_masks(rule, df):
     return (ant_mask, cons_mask, n_ant) if (has_ant and has_cons) else (None, None, 0)
 
 
-# ── solution → rule dicts ──────────────────────────────────────────────────────
-
 def _solutions_to_rules(solutions, mask_fn, df, extra=()):
     n = len(df)
     rules = []
@@ -197,8 +193,6 @@ def _solutions_conf_zhang_both(solutions, mask_fn, train_df, test_df, extra=()):
     coverage_te = float(cov_te.mean()) if len(test_df) else float('nan')
     return results, coverage_tr, coverage_te
 
-
-# ── public run functions ───────────────────────────────────────────────────────
 
 def _acor_iterations(p):
     ant_colony_size = p.get('ant_colony_size', 200)
@@ -338,8 +332,6 @@ RUNNERS = {
 def run_swarm_narm(df, algo_name, params, seed=None):
     return RUNNERS[algo_name](df, params, seed)
 
-
-# ── generalizability fold runner ───────────────────────────────────────────────
 
 def _gen_metrics(per_rule_results, coverage_tr=float('nan'), coverage_te=float('nan')):
     if not per_rule_results:

@@ -22,13 +22,10 @@ from datetime import datetime
 
 from src.utils import load_datasets, get_seeds
 from src.experiments.rule_mining.diffnarm_runner import run_diffnarm
-from src.experiments.rule_mining.regressarm_runner import run_regressarm
 from src.experiments.rule_mining.aerial_runner import run_aerial
 from src.experiments.rule_mining.baselines.niaarm_runner import run_niaarm
 from src.experiments.rule_mining.baselines.fpgrowth_runner import run_fpgrowth, DISCRETIZERS
 from src.experiments.rule_mining.baselines.swarm_narm_runner import run_swarm_narm
-
-# ── experiment config ──────────────────────────────────────────────────────────
 
 N_RUNS = 10
 N_PARALLEL = 10
@@ -39,7 +36,7 @@ DATASET_RULE_FREQUENCY = {
     'heart_disease': 0.1,
 }
 
-TUNED_PARAMS_PATH = pathlib.Path(__file__).parent / 'diffnarm_best_params_diffnarm.json'
+TUNED_PARAMS_PATH = pathlib.Path(__file__).parent / 'diffnarm_best_params.json'
 AERIAL_TUNED_PARAMS_PATH = pathlib.Path(__file__).parent / 'aerial_best_params.json'
 NIAARM_TUNED_PARAMS_PATH = pathlib.Path(__file__).parent / 'niaarm_best_params.json'
 
@@ -56,9 +53,9 @@ if NIAARM_TUNED_PARAMS_PATH.exists():
 
 # Single point of control: metrics reported in all outputs and Excel sheets.
 # Keys must match the normalized rule dict keys returned by all runners.
-METRICS = ['support', 'confidence', 'zhang', 'interestingness']
+METRICS = ['support', 'confidence', 'zhang']
 
-_AERIAL_TYPES = ('diffnarm', 'regressarm', 'aerial_disc')
+_AERIAL_TYPES = ('diffnarm', 'aerial_disc')
 
 _DEFAULT_MIN_ESTIMATES = {'rule_frequency': 0.25, 'rule_strength': 0.8}
 
@@ -249,6 +246,29 @@ for _disc in ['equal_freq', 'equal_width', 'kmeans', 'zscore', 'jenks', 'gmm', '
     METHODS[f'diffnarm_{_disc}'] = {**METHODS['diffnarm'], 'init_discretizer': _disc}
     METHODS[f'bce_mdmm_{_disc}'] = {**METHODS['bce_mdmm'], 'init_discretizer': _disc}
 
+# if True, also save each run's rules (antecedents, consequent, support,
+# confidence, zhang) to out/rules_{method}_{dataset}_{ts}.xlsx, one sheet per seed
+SAVE_RULES_XLSX = True
+
+
+def _print_rules(method_name, dataset_name, seed, rules):
+    print(f"  rules ({method_name} | {dataset_name} | seed={seed}):")
+    for r in rules:
+        print(f"    IF {r.get('antecedents')}  THEN {r.get('consequent')}  "
+              f"[supp={r.get('support', float('nan')):.3f} conf={r.get('confidence', float('nan')):.3f} "
+              f"zhang={r.get('zhang', float('nan')):.3f}]")
+
+
+def _save_rules_xlsx(rules_by_dataset, out_path):
+    """One sheet per dataset, all seeds' rules stacked."""
+    with pd.ExcelWriter(out_path, engine='openpyxl') as writer:
+        for dataset_name, rules_by_seed in rules_by_dataset.items():
+            rows = [
+                {'seed': seed, **{k: r.get(k) for k in ['antecedents', 'consequent', 'support', 'confidence', 'zhang']}}
+                for seed, rules in rules_by_seed.items() for r in rules
+            ]
+            pd.DataFrame(rows).to_excel(writer, sheet_name=dataset_name[:31], index=False)
+
 
 def rule_stats(rules):
     if not rules:
@@ -263,8 +283,6 @@ def dispatch(method_name, cfg, df, seed):
     t = cfg['type']
     if t == 'diffnarm':
         return run_diffnarm(df, cfg, seed)  # (rules, exec_time, coverage, n_collapsed)
-    if t == 'regressarm':
-        rules, exec_time, coverage = run_regressarm(df, cfg, seed)
     elif t == 'aerial_disc':
         rules, exec_time, coverage = run_aerial(DISCRETIZERS[cfg['discretizer']](df, n_bins=cfg.get('n_bins', 5)), cfg,
                                                 seed)
@@ -300,7 +318,7 @@ def _log(method_name, dataset_name, run_idx, n_runs, stats, exec_time, coverage,
 def _effective_cfg(method_name, cfg, dataset_name):
     """Apply per-dataset overrides for diffnarm, aerial, and niaarm."""
     overrides = {}
-    if cfg['type'] in ('diffnarm', 'regressarm'):
+    if cfg['type'] in ('diffnarm'):
         dataset_params = DATASET_OVERRIDES.get('diffnarm', {})
         if dataset_name in dataset_params:
             overrides.update(dataset_params[dataset_name])
@@ -329,11 +347,12 @@ def _effective_cfg(method_name, cfg, dataset_name):
 
 if __name__ == '__main__':
     seeds = get_seeds(N_RUNS)
-    # "heart_disease", "adult", "german_credit", "chronic_kidney_disease", "room_occupancy"
-    # "ionosphere", "breast_cancer", "yeast", "magic_gamma_telescope"
-    datasets = load_datasets(names=["yeast"])
+    # use the "names" variable of load_datasets() to select individual datasets, the default is all
+    datasets = load_datasets()
     per_run_rows = []
     average_rows = []
+    rules_by_dataset = {}
+    timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
 
     # Possible options for "selected methods" array
 
@@ -353,6 +372,7 @@ if __name__ == '__main__':
             print(dataset_name)
             actual_cfg = _effective_cfg(method_name, cfg, dataset_name)
             run_results = []
+            rules_by_seed = {}
 
             if N_PARALLEL > 1 and n_runs > 1:
                 tasks = [
@@ -374,6 +394,9 @@ if __name__ == '__main__':
                             }
                             run_results.append(row)
                             per_run_rows.append(row)
+                            if SAVE_RULES_XLSX:
+                                rules_by_seed[seed] = rules
+                                _print_rules(method_name, dataset_name, seed, rules)
                             _log(method_name, dataset_name, run_idx, n_runs, stats, exec_time, coverage,
                                  n_collapsed)
                         except Exception as e:
@@ -396,6 +419,9 @@ if __name__ == '__main__':
                         }
                         run_results.append(row)
                         per_run_rows.append(row)
+                        if SAVE_RULES_XLSX:
+                            rules_by_seed[seed] = rules
+                            _print_rules(method_name, dataset_name, seed, rules)
                         _log(method_name, dataset_name, run_idx, n_runs, stats, exec_time, coverage, n_collapsed)
                     except Exception as e:
                         ts = datetime.now().strftime('%H:%M:%S')
@@ -413,8 +439,16 @@ if __name__ == '__main__':
                 }
                 average_rows.append(avg)
 
+            if SAVE_RULES_XLSX and rules_by_seed:
+                rules_by_dataset[dataset_name] = rules_by_seed
+
     os.makedirs('out', exist_ok=True)
-    timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+
+    if SAVE_RULES_XLSX and rules_by_dataset:
+        rules_path = f'out/rules_{timestamp}.xlsx'
+        _save_rules_xlsx(rules_by_dataset, rules_path)
+        print(f'Rules saved -> {rules_path}')
+
     out_path = f'out/rule_quality_{timestamp}.xlsx'
 
     avg_df = pd.DataFrame(average_rows)

@@ -39,6 +39,8 @@ def run_aerial(df_disc, params, seed=None):
     normalized = []
     for r in rules:
         normalized.append({
+            'antecedents': ' AND '.join(f"{a['feature']}={a['value']}" for a in r.get('antecedents', [])),
+            'consequent': '{}={}'.format(r['consequent']['feature'], r['consequent']['value']),
             'support': float(r.get('support', np.nan)),
             'confidence': float(r.get('confidence', np.nan)),
             'interestingness': float(r.get('interestingness', np.nan)),

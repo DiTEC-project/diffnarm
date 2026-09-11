@@ -26,8 +26,6 @@ from src.utils import load_datasets, get_seeds
 from src.utils.discretization import compute_init_bounds
 from src.diffnarm.data_preparation import is_effectively_categorical
 
-# ── config ────────────────────────────────────────────────────────────────────
-
 N_FOLDS = 5
 N_SEEDS = 10
 N_PARALLEL = 10
@@ -41,7 +39,7 @@ GEN_METRICS = ['n_rules', 'conf_train', 'conf_test', 'delta_conf',
 _HERE = pathlib.Path(__file__).parent
 _RULE_MINING = _HERE.parent / 'rule_mining'
 
-TUNED_PARAMS_PATH = _RULE_MINING / 'diffnarm_best_params_diffnarm.json'
+TUNED_PARAMS_PATH = _RULE_MINING / 'diffnarm_best_params.json'
 AERIAL_TUNED_PARAMS_PATH = _RULE_MINING / 'aerial_best_params.json'
 NIAARM_TUNED_PARAMS_PATH = _RULE_MINING / 'niaarm_best_params.json'
 
@@ -65,8 +63,6 @@ DATASET_RULE_FREQUENCY = {
 }
 
 _DEFAULT_MIN_ESTIMATES = {'rule_frequency': 0.25, 'rule_strength': 0.8}
-
-# ── methods ───────────────────────────────────────────────────────────────────
 
 METHODS = {
     'diffnarm': {
@@ -491,10 +487,11 @@ def _run_diffnarm_fold(train_df, test_df, params, seed):
         lambda_reg=params.get('lambda_reg', 0.0),
         beta_start=params.get('beta_start', 1.0),
         beta_end=params.get('beta_end', 10.0),
+        beta_schedule=params.get('beta_schedule', 'geometric'),
         lambda_bce=params.get('lambda_bce', 1.0),
         ae_updates_boundaries=params.get('ae_updates_boundaries', True),
         reg_placement=params.get('reg_placement', 'own_bins_only'),
-        init_discretizer=params.get('init_discretizer', 'equal_freq'),
+        init_discretizer=params.get('init_discretizer', 'equal_width'),
     )
     if model is None:
         return _nan_metrics()
@@ -644,6 +641,7 @@ def _log(method_name, dataset_name, fold_idx, run_idx, n_folds, n_runs, metrics)
 
 if __name__ == '__main__':
     seeds = get_seeds(N_SEEDS)
+    # use the "names" variable of load_datasets() to select individual datasets, the default is all
     datasets = load_datasets()
     kfold = KFold(n_splits=N_FOLDS, shuffle=True, random_state=42)
 

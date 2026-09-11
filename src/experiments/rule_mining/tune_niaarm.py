@@ -15,8 +15,6 @@ from src.utils import load_datasets
 from src.experiments.rule_mining.baselines.niaarm_runner import run_niaarm
 from src.experiments.rule_mining.baselines.swarm_narm_runner import run_swarm_narm
 
-# ── configurations ─────────────────────────────────────────────────────────────────────
-
 N_TUNE_RUNS = 5  # seeds per trial — all run in parallel
 N_OPTUNA_JOBS = 15  # parallel Optuna trials
 N_TRIALS = 150  # Optuna trials per (algorithm, dataset)
@@ -73,8 +71,6 @@ def parallel_score_swarm_narm(algorithm_name, df, params):
     results = list(get_executor().map(run_swarm_narm_seed, args_list))
     return score(results)
 
-
-# ── objectives ─────────────────────────────────────────────────────────────────
 
 def de_objective(trial, df):
     params = {
@@ -192,8 +188,6 @@ def mopar_objective(trial, df):
     return parallel_score_swarm_narm('particle', df, params)
 
 
-# ── tuner ──────────────────────────────────────────────────────────────────────
-
 def tune(study_name, objective_fn):
     storage = JournalStorage(JournalFileStorage(str(LOG_PATH)))
     study = optuna.create_study(
@@ -213,22 +207,20 @@ def tune(study_name, objective_fn):
 
 
 ALGORITHMS = {
-    # 'de': de_objective,
-    # 'pso': pso_objective,
-    # 'ba': ba_objective,
-    # 'ga': ga_objective,
-    # 'hho': hho_objective,
-    # 'gwo': gwo_objective,
+    'de': de_objective,
+    'pso': pso_objective,
+    'ba': ba_objective,
+    'ga': ga_objective,
+    'hho': hho_objective,
+    'gwo': gwo_objective,
 }
 
 SWARM_NARM_ALGORITHMS = {
-    # 'acor_r': acor_r_objective,
+    'acor_r': acor_r_objective,
     'mob_arm': mob_arm_objective,
-    # 'mocanar': mocanar_objective,
+    'mocanar': mocanar_objective,
     # 'mopar': mopar_objective,
 }
-
-# ── main ───────────────────────────────────────────────────────────────────────
 
 if __name__ == '__main__':
     datasets = load_datasets(names=TUNE_DATASETS)

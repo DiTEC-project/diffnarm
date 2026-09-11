@@ -21,7 +21,7 @@ import logging
 
 logger = logging.getLogger("aerial")
 
-# ── neural extraction gates ─────────────────────────────────────────────────────
+# Neural rule learning gates
 # Probabilistic metrics derived purely from autoencoder forward passes.
 #
 #   rule_frequency  – for a single feature value, P(value | value marked): the model's own

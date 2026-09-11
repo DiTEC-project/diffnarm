@@ -3,8 +3,8 @@ DiffNARM model implementation with pytorch
 Main components are a masked under-complete autoencoder, soft binning per group of features that has the same binning
     (see soft_binning.py for soft binning layer implementation), a straight through estimator (STE), and the training function.
 It is partially built on top of PyAerial implementation with the following differences: soft binning and STE,
-    masking instead of denoising, collapsed feature detection, and a regression objective using numerical feature's
-    own soft binning assignments.
+    masking instead of denoising, collapsed feature detection, a novel antecedent support approximation,
+    and a regression objective using numerical feature's own soft binning assignments.
 """
 
 import logging
@@ -337,10 +337,11 @@ def train(transactions: pd.DataFrame,
           lambda_reg: float = 0.0,
           beta_start: float = 1.0,
           beta_end: float = 10.0,
+          beta_schedule: str = 'geometric',
           lambda_bce: float = 1.0,
           ae_updates_boundaries: bool = True,
           reg_placement: str = 'own_bins_only',
-          init_discretizer: str = 'equal_freq',
+          init_discretizer: str = 'equal_width',
           mdmm_mode: str = None,
           mdmm_constraint_type: str = 'max',
           mdmm_max_secondary: float = 0.5,
@@ -392,12 +393,7 @@ def train(transactions: pd.DataFrame,
             vals = transactions[col].dropna().values.astype(float)
             if len(vals) == 0:
                 raise ValueError(f"Column '{col}' has no valid values.")
-            # Cap k to the number of equal-frequency bins the data can actually support.
-            # A feature whose mode occupies > (k-1)/k of rows cannot fill k bins regardless
-            # of discretizer — equal_freq reduces k implicitly via pd.qcut duplicates='drop',
-            # but other methods keep k=5 and place boundaries in the non-zero cluster, leaving
-            # exp(H) < k/2 post-training → flagged collapsed. Align k up-front so all
-            # discretizers use the same collapse threshold for each feature.
+
             n_distinct_quantile_groups = len(np.unique(np.percentile(vals, np.linspace(0, 100, k + 1))))
             effective_k = max(2, n_distinct_quantile_groups - 1)
             if effective_k < k:
@@ -493,7 +489,7 @@ def train(transactions: pd.DataFrame,
 
     if cont_cols:
         for layer in model.binning_layers.values():
-            layer.log_beta.requires_grad_(False)
+            layer.log_beta.requires_grad_(beta_schedule == 'learnable')
             layer.log_beta.data.fill_(np.log(beta_start))
 
     model_params = [p for p in model.parameters() if p.requires_grad]
@@ -544,9 +540,12 @@ def train(transactions: pd.DataFrame,
         epoch_iter.set_description_str(datetime.now().strftime("%Y-%m-%d %H:%M:%S,%f")[:-3])
         epoch_loss = 0.0
 
-        if cont_cols:
+        if cont_cols and beta_schedule != 'learnable':
             t = epoch / max(epochs - 1, 1)
-            current_beta = beta_start * (beta_end / beta_start) ** t
+            if beta_schedule == 'linear':
+                current_beta = beta_start + (beta_end - beta_start) * t
+            else:
+                current_beta = beta_start * (beta_end / beta_start) ** t
             for layer in model.binning_layers.values():
                 layer.log_beta.data.fill_(np.log(current_beta))
 
@@ -559,8 +558,6 @@ def train(transactions: pd.DataFrame,
             target = _ste_argmax(assembled, softmax_ranges)
             bce_input = target if ae_updates_boundaries else target.detach()
             if corruption == 'denoising':
-                # Aerial+-style: element-wise Gaussian noise, BCE over all positions
-                # (all-False position_mask routes the BCE below to the full-target branch)
                 masked_input = (bce_input + torch.randn_like(bce_input) * noise_factor).clamp(0, 1)
                 position_mask = torch.zeros(bce_input.shape, dtype=torch.bool, device=device_)
             else:

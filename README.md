@@ -4,7 +4,7 @@ This repository contains the source code of the method and the experiments from 
 **"Differentiable Numerical Association Rule Learning"**.
 
 Besides reproducing the experiments, you can run DiffNARM on your own dataset using the wrapper
-`diffnarm_wrapper.py` — see [Running DiffNARM on your own data](#running-diffnarm-on-your-own-data).
+`diffnarm_wrapper.py`. See [Running DiffNARM on your own data](#running-diffnarm-on-your-own-data).
 
 ## Table of Contents
 
@@ -50,13 +50,16 @@ src/
     │   ├── run_rule_quality.py   # main experiment: rule quality comparison of all methods
     │   ├── tune_diffnarm.py      # Optuna hyperparameter tuning for DiffNARM and Aerial+
     │   ├── tune_niaarm.py        # Optuna hyperparameter tuning for optimization-based NARM baselines
-    │   ├── *_best_params*.json   # tuned hyperparameters per method and dataset
+    │   ├── statistical_significance_analysis.py  # Friedman + Nemenyi tests vs. baselines
+    │   ├── *_best_params*.json   # tuned hyperparameters per method, dataset, and bin count
     │   └── baselines/            # Aerial+, FP-Growth, Single (niaarm) and multi-objective NARM (in the repo referred as swarm-narm)
     ├── rule_generalizability/
     │   └── run_rule_generalizability.py  # rule generalizability experiment via k-fold cross validation
     ├── ablation_regression.py    # ablation on the regression objective
     ├── masking_vs_denoising.py   # masking vs. denoising training comparison
-    └── scalability_num_of_features.py, scalability_niaarm.py  # scalability experiments
+    ├── scalability_num_of_features.py, scalability_niaarm.py  # scalability experiments
+    └── antecedent_support_reliability.py, beta_schedule_analysis.py, collapse_threshold_analysis.py,
+        hyperparam_rule_gates.py, n_bins_analysis.py, max_antecedents_analysis.py  # additional analyses (see Experiments)
 data/                             # datasets as CSV files
 ```
 
@@ -101,6 +104,12 @@ Experimental results per dataset is given in `Experimental results per dataset.x
 | Masking vs. denoising            | `python -m src.experiments.masking_vs_denoising`                            |
 | Scalability (number of features) | `python -m src.experiments.scalability_num_of_features`                     |
 | Hyperparameter tuning (Optuna)   | `python -m src.experiments.rule_mining.tune_diffnarm`, `... .tune_niaarm`   |
+| Antecedent support reliability   | `python -m src.experiments.antecedent_support_reliability`                 |
+| Beta schedule analysis           | `python -m src.experiments.beta_schedule_analysis`                         |
+| Collapse threshold analysis      | `python -m src.experiments.collapse_threshold_analysis`                    |
+| Hyperparameter rule gates        | `python -m src.experiments.hyperparam_rule_gates`                          |
+| Number of bins analysis          | `python -m src.experiments.n_bins_analysis`                                |
+| Statistical significance         | `python -m src.experiments.rule_mining.statistical_significance_analysis`  |
 
 **Selecting methods:** in `src/experiments/rule_mining/run_rule_quality.py`, all methods and their parameters are
 defined in the `METHODS` dictionary (`diffnarm` is the proposed DiffNARM; `aerial_<discretizer>`,
@@ -112,6 +121,16 @@ names, e.g. `load_datasets(["heart_disease", "yeast"])`, in an experiment's `__m
 
 **Tuned hyperparameters** per dataset are stored in the `*_best_params*.json` files and applied automatically by
 `run_rule_quality.py`.
+
+**Antecedent support reliability** compares how well DiffNARM's pairwise-geomean antecedent frequency estimate and
+Aerial+'s min-based estimate track the actual observed antecedent support, as reliability diagrams with Expected 
+Calibration Error (ECE).
+**Beta schedule analysis** sweeps the soft-binning sharpness (beta) schedule (geometric, constant, linear, learnable)
+and reports rule quality per variant. **Collapse threshold analysis** sweeps the feature-collapse detection threshold
+and reports its effect on rule quality. **Hyperparameter rule gates** sweeps the `rule_frequency` and `rule_strength`
+extraction thresholds and reports their effect on rule quality. **Number of bins analysis** sweeps the number of bins
+used for discretization and reports its effect on rule quality. **Statistical significance** runs Friedman + Nemenyi
+tests comparing DiffNARM against each baseline family on the reported rule quality results.
 
 ## Reproducibility
 

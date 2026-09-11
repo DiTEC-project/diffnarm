@@ -1,0 +1,103 @@
+{
+  "diffnarm": {
+    "adult": {
+      "epochs": 10,
+      "lr": 0.0015471756012233823,
+      "batch_size": 32,
+      "layer_dims": [
+        16
+      ],
+      "mask_prob": 0.5889143727257414,
+      "lambda_reg": 29,
+      "collapse_threshold": 0.8406347678447049
+    },
+    "breast_cancer": {
+      "epochs": 7,
+      "lr": 0.0017225568804439743,
+      "batch_size": 4,
+      "layer_dims": [
+        16
+      ],
+      "mask_prob": 0.6280181653176113,
+      "lambda_reg": 17,
+      "collapse_threshold": 0.3397609809415147
+    },
+    "chronic_kidney_disease": {
+      "epochs": 7,
+      "lr": 0.0032056711545616887,
+      "batch_size": 4,
+      "layer_dims": [
+        2
+      ],
+      "mask_prob": 0.507213012539552,
+      "lambda_reg": 12,
+      "collapse_threshold": 0.6637821227243305
+    },
+    "german_credit": {
+      "epochs": 9,
+      "lr": 0.0044513455954886955,
+      "batch_size": 32,
+      "layer_dims": [
+        16
+      ],
+      "mask_prob": 0.679428867380502,
+      "lambda_reg": 19,
+      "collapse_threshold": 0.492245791558917
+    },
+    "heart_disease": {
+      "epochs": 9,
+      "lr": 0.005060317976384446,
+      "batch_size": 4,
+      "layer_dims": [
+        14
+      ],
+      "mask_prob": 0.7424858853723353,
+      "lambda_reg": 15,
+      "collapse_threshold": 0.8641820463399643
+    },
+    "ionosphere": {
+      "epochs": 7,
+      "lr": 0.00012481750280703087,
+      "batch_size": 8,
+      "layer_dims": [
+        35
+      ],
+      "mask_prob": 0.7082507032794849,
+      "lambda_reg": 22,
+      "collapse_threshold": 0.8693859149245701
+    },
+    "magic_gamma_telescope": {
+      "epochs": 8,
+      "lr": 0.0036396168455804516,
+      "batch_size": 4,
+      "layer_dims": [
+        4
+      ],
+      "mask_prob": 0.537420943412491,
+      "lambda_reg": 26,
+      "collapse_threshold": 0.2561018582864596
+    },
+    "room_occupancy": {
+      "epochs": 10,
+      "lr": 0.0020679123764510503,
+      "batch_size": 32,
+      "layer_dims": [
+        2
+      ],
+      "mask_prob": 0.735520766508482,
+      "lambda_reg": 15,
+      "collapse_threshold": 0.5620962949600424
+    },
+    "yeast": {
+      "epochs": 5,
+      "lr": 0.006835559252293259,
+      "batch_size": 16,
+      "layer_dims": [
+        8
+      ],
+      "mask_prob": 0.7321115284256702,
+      "lambda_reg": 11,
+      "collapse_threshold": 0.5148299539803961
+    }
+  }
+}

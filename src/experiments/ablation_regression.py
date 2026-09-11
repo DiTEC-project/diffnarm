@@ -15,8 +15,6 @@ from src.experiments.rule_mining.run_rule_quality import (
     METHODS, METRICS, N_RUNS, _effective_cfg, rule_stats)
 from src.experiments.rule_mining.diffnarm_runner import run_diffnarm
 
-# ── config ────────────────────────────────────────────────────────────────────
-
 N_PARALLEL = 10
 DEVICE = 'cpu'
 
@@ -25,7 +23,7 @@ DISCRETIZERS = ['equal_freq', 'equal_width', 'kmeans', 'zscore', 'jenks', 'gmm',
 # ablation arm → overrides applied AFTER the per-dataset tuned params are merged
 ABLATIONS = {
     'reg': {},
-    'noreg': {'lambda_reg': 0},
+    'noreg': {'lambda_reg': 0},  # setting lambda_reg to 0 means do not propagate regression loss to boundary learning
 }
 
 
