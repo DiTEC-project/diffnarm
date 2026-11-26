@@ -1,7 +1,11 @@
 # Differentiable Numerical Association Rule Learning
 
-This repository contains the source code of the method and the experiments from the paper entitled
-**"Differentiable Numerical Association Rule Learning"**.
+[![TMLR](https://img.shields.io/badge/TMLR-2026-blue)](https://openreview.net/forum?id=0WZf2uidpa)
+[![Expert Certification](https://img.shields.io/badge/TMLR-Expert%20Certification-gold)](https://openreview.net/forum?id=0WZf2uidpa)
+
+This repository contains the source code of DiffNARM, baselines and all the experiments reported in our paper entitled
+**"Differentiable Numerical Association Rule Learning"**, which is published at TMLR:
+https://openreview.net/pdf?id=0WZf2uidpa
 
 Besides reproducing the experiments, you can run DiffNARM on your own dataset using the wrapper
 `diffnarm_wrapper.py`. See [Running DiffNARM on your own data](#running-diffnarm-on-your-own-data).
@@ -15,6 +19,7 @@ Besides reproducing the experiments, you can run DiffNARM on your own dataset us
 5. [Reproducibility](#reproducibility)
 6. [Running DiffNARM on your own data](#running-diffnarm-on-your-own-data)
 7. [References](#references)
+8. [Citation](#citation)
 
 ## Installation
 
@@ -186,3 +191,18 @@ overridden per call, e.g. `mine_rules(df, max_antecedents=3, device="cpu")`.
    https://proceedings.mlr.press/v284/karabulut25a.html.
 8. Kaushik, Minakshi, et al. "An Exhaustive Multi-Aspect Analysis of Swarm Intelligence Algorithms in Numerical
    Association Rule Mining." IEEE Access 12 (2024): 138985-139002.
+## Citation
+
+If you use this code, please cite our paper:
+
+```bibtex
+@article{karabulut2026differentiable,
+  title={Differentiable Numerical Association Rule Learning},
+  author={Erkan Karabulut and Daniel Daza and Emile van Krieken and Paul Groth and Victoria Degeler},
+  journal={Transactions on Machine Learning Research},
+  issn={2835-8856},
+  year={2026},
+  url={https://openreview.net/forum?id=0WZf2uidpa},
+  note={Expert Certification}
+}
+```
