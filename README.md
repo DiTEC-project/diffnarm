@@ -1,6 +1,6 @@
 # Differentiable Numerical Association Rule Learning
 
-[![TMLR](https://img.shields.io/badge/TMLR-2026-blue)](https://openreview.net/forum?id=0WZf2uidpa)
+[![TMLR](https://img.shields.io/badge/TMLR-2026-blue)](https://openreview.net/pdf?id=0WZf2uidpa)
 [![Expert Certification](https://img.shields.io/badge/TMLR-Expert%20Certification-gold)](https://openreview.net/forum?id=0WZf2uidpa)
 
 This repository contains the source code of DiffNARM, baselines and all the experiments reported in our paper entitled
